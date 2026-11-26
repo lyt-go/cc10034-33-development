@@ -16,7 +16,8 @@ class Store:
         }
 
     def module_names(self) -> list[str]:
-        return sorted(self._tables)
+        # 试点放行单等运行期辅助表不对应第 19 个业务模块，健康检查/总览仍只统计种子模块。
+        return sorted(name for name in self._tables if name in SEED_ROWS)
 
     def rows(self, module: str) -> list[dict[str, Any]]:
         return self._tables.setdefault(module, [])

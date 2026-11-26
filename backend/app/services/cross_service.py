@@ -179,3 +179,31 @@ def cross_module_summary() -> dict[str, Any]:
     ]
     total = sum(1 for _, count in pairs if count)
     return {"pairs": [{"key": k, "linked": v} for k, v in pairs], "linked_count": total}
+
+# ——————————— 试点下发跨模块流程兼容导出 ———————————
+# 流程实现集中在 pilot_deploy 服务；这里保留 cross_service 入口，贴合既有跨模块调用习惯。
+from app.services.pilot_deploy import (  # noqa: E402
+    confirm_actual_version,
+    confirm_pilot_node,
+    create_pilot_release,
+    expand_deployment,
+    expand_pilot_release,
+    generate_pilot_release,
+    get_pilot_release,
+    list_pilot_releases,
+    pilot_deploy_service,
+    retry_failed_nodes,
+    validate_encryption_configs,
+)
+
+
+def confirm_gradient_version_for_pilot(payload: dict):
+    return confirm_actual_version(payload)
+
+
+def pilot_extension_eligibility(release_id):
+    return pilot_deploy_service.eligibility(release_id)
+
+
+def disable_gradient_config(identifier, reason: str = ""):
+    return pilot_deploy_service.disable_config(identifier, reason)

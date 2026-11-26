@@ -59,3 +59,53 @@ export async function loadOverview(): Promise<OverviewResult> {
   if (!response.ok) throw new Error('运营概览读取失败')
   return await response.json()
 }
+
+export type PilotPayload = Record<string, unknown>
+
+export async function pilotRequest<T = any>(path: string, payload?: PilotPayload): Promise<T> {
+  const response = await request(path, {
+    method: payload === undefined ? 'GET' : 'POST',
+    body: payload === undefined ? undefined : JSON.stringify(payload),
+  })
+  return await response.json() as T
+}
+
+export function listPilotReleases() {
+  return pilotRequest<{ items: any[]; total: number }>('/api/pilot-deploy/releases')
+}
+
+export function getPilotRelease(releaseId: string | number) {
+  return pilotRequest<any>(`/api/pilot-deploy/releases/${releaseId}`)
+}
+
+export function createPilotRelease(payload: PilotPayload) {
+  return pilotRequest<any>('/api/pilot-deploy/releases', payload)
+}
+
+export function confirmPilotNode(releaseId: string | number, payload: PilotPayload) {
+  return pilotRequest<any>(`/api/pilot-deploy/releases/${releaseId}/confirm`, payload)
+}
+
+export function expandPilotRelease(releaseId: string | number, payload: PilotPayload = {}) {
+  return pilotRequest<any>(`/api/pilot-deploy/releases/${releaseId}/expand`, payload)
+}
+
+export function retryPilotRelease(releaseId: string | number, payload: PilotPayload = {}) {
+  return pilotRequest<any>(`/api/pilot-deploy/releases/${releaseId}/retry`, payload)
+}
+
+export function pilotEligibility(releaseId: string | number) {
+  return pilotRequest<any>(`/api/pilot-deploy/releases/${releaseId}/eligibility`)
+}
+
+export function listPilotNodes() {
+  return pilotRequest<{ items: any[] }>('/api/pilot-deploy/nodes')
+}
+
+export function resetPilotState() {
+  return pilotRequest<{ ok: boolean; message: string }>('/api/pilot-deploy/reset', {})
+}
+
+export function confirmGradientActualVersion(payload: PilotPayload) {
+  return pilotRequest<any>('/api/gradient_encrypt/confirm-version', payload)
+}
